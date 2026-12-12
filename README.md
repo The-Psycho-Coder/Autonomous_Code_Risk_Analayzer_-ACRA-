@@ -23,7 +23,7 @@ Open **http://127.0.0.1:8765**. Select a supported source file or folder, or pas
 
 ### GitHub Pages preview
 
-The [GitHub Pages site](https://the-psycho-coder.github.io/Autonomous_Code_Risk_Analayzer_-ACRA-/) is a static UI preview only. GitHub Pages cannot run ACRA's Python API, so scanning is disabled there and no source code is uploaded. Use the local setup above or Docker for actual scans.
+The [GitHub Pages static UI preview](https://the-psycho-coder.github.io/Autonomous_Code_Risk_Analayzer_-ACRA-/src/acra/ui/index.html?demo=1) is for display only. GitHub Pages cannot run ACRA's Python API, so scanning is disabled there and no source code is uploaded. Use the local setup above or Docker for actual scans.
 
 Try a terminal scan:
 
