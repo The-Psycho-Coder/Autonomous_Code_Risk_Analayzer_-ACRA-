@@ -21,6 +21,10 @@ python run_acra.py --web
 
 Open **http://127.0.0.1:8765**. Select a supported source file or folder, or paste a snippet. Rules-only scans run locally; the optional AI checkbox stays unavailable until you install the AI extras and configure an OpenAI API key.
 
+### GitHub Pages preview
+
+The [GitHub Pages site](https://the-psycho-coder.github.io/Autonomous_Code_Risk_Analayzer_-ACRA-/) is a static UI preview only. GitHub Pages cannot run ACRA's Python API, so scanning is disabled there and no source code is uploaded. Use the local setup above or Docker for actual scans.
+
 Try a terminal scan:
 
 ```powershell
@@ -226,6 +230,7 @@ AI response and FAISS tests run when the optional AI dependencies are installed;
 ├── tests/                    # Static rules, RAG, pipeline, and HTTP tests
 ├── examples/                 # Intentionally vulnerable scanner demo
 ├── docs/                     # Quick-start and platform-specific guides
+├── index.html                # GitHub Pages redirect to the static UI preview
 ├── pyproject.toml            # Package metadata, dependencies, and CLI entry point
 ├── requirements.txt          # Editable install with core dependencies
 ├── requirements-ai.txt       # Editable install with optional AI dependencies

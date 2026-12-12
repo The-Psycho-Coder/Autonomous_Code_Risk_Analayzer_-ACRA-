@@ -72,6 +72,7 @@
     .tab.active { color: var(--text); background: #2a3126; }
     .drop-zone { display: grid; min-height: 208px; place-items: center; border: 1px dashed #46513e; border-radius: 13px; background: linear-gradient(145deg, #1d241a, #171b16); text-align: center; transition: border-color .2s, background .2s; }
     .drop-zone.dragover { border-color: var(--green); background: #222b1b; }
+    .drop-zone.static-disabled { cursor: not-allowed; opacity: .58; pointer-events: none; }
     .upload-icon { display: grid; width: 42px; height: 42px; margin: 0 auto 10px; place-items: center; border: 1px solid #46513e; border-radius: 12px; color: var(--green); font-size: 19px; }
     .drop-zone strong { display: block; font-size: 14px; }
     .drop-zone p { margin: 5px 0 12px; color: var(--muted); font-size: 12px; }
@@ -159,7 +160,7 @@
   <div class="shell">
     <header>
       <div class="brand"><div class="brand-mark">A</div><div>ACRA<small>Autonomous Code Risk Analyzer</small></div></div>
-      <div class="local-pill"><span></span> Runs on this machine</div>
+      <div class="local-pill" id="runtimeLabel"><span></span> Runs on this machine</div>
     </header>
 
     <main>
@@ -180,6 +181,10 @@
             <div><span class="dim">  Use a parameterized query instead.</span></div>
           </div>
         </div>
+      </section>
+
+      <section class="notice static-demo-notice" id="staticDemoNotice" role="status" hidden>
+        <strong>Static GitHub Pages preview:</strong> Pages cannot run ACRA’s Python scanner, so scanning is disabled here and your code is not uploaded. To scan locally, follow the <a href="https://github.com/The-Psycho-Coder/Autonomous_Code_Risk_Analayzer_-ACRA-/blob/main/README.md#start-here">README setup instructions</a>.
       </section>
 
       <section class="scan-layout" aria-label="Code scanner">
@@ -275,6 +280,9 @@
     const pasteTab = document.getElementById("pasteTab");
     let selectedFiles = [];
     let latestReport = null;
+    const staticDemo =
+      new URLSearchParams(window.location.search).get("demo") === "1" ||
+      window.location.hostname.endsWith(".github.io");
 
     function setMode(paste) {
       dropZone.hidden = paste;
@@ -290,16 +298,48 @@
     document.getElementById("chooseFiles").addEventListener("click", () => filePicker.click());
     document.getElementById("chooseFolder").addEventListener("click", () => folderPicker.click());
 
-    fetch("/api/status")
-      .then(response => response.json())
-      .then(status => {
-        aiToggle.disabled = !status.ai.available;
-        aiStatus.textContent = status.ai.message;
-      })
-      .catch(() => {
-        aiToggle.disabled = true;
-        aiStatus.textContent = "Could not read the local AI configuration.";
-      });
+    if (staticDemo) {
+      document.getElementById("staticDemoNotice").hidden = false;
+      document.getElementById("runtimeLabel").lastChild.textContent = " Static preview";
+      document.querySelector(".eyebrow").textContent = "GitHub Pages · Static preview";
+      document.querySelector(".hero-copy").textContent =
+        "Explore ACRA’s interface and supported languages. The scanner needs a Python backend, which GitHub Pages cannot host.";
+      document.querySelector(".scan-panel h2").textContent = "Explore the interface";
+      document.querySelector(".scan-panel .subtle").textContent =
+        "Scanning requires the separate local Python backend.";
+      document.querySelector(".side-card:last-child p").textContent =
+        "This page is a static preview. Run ACRA locally to use its syntax-aware rules and optional AI review.";
+      document.querySelector(".privacy").textContent =
+        "Static preview only. Scanning is disabled; source code stays in your browser.";
+      aiStatus.textContent = "AI review requires the local Python backend.";
+      dropZone.classList.add("static-disabled");
+      scanButton.textContent = "Scanning unavailable";
+      for (const control of [
+        filePicker,
+        folderPicker,
+        document.getElementById("chooseFiles"),
+        document.getElementById("chooseFolder"),
+        filesTab,
+        pasteTab,
+        codeInput,
+        languageSelector,
+        aiToggle,
+        scanButton,
+      ]) {
+        control.disabled = true;
+      }
+    } else {
+      fetch("/api/status")
+        .then(response => response.json())
+        .then(status => {
+          aiToggle.disabled = !status.ai.available;
+          aiStatus.textContent = status.ai.message;
+        })
+        .catch(() => {
+          aiToggle.disabled = true;
+          aiStatus.textContent = "Could not read the local AI configuration.";
+        });
+    }
 
     function showFiles(files) {
       const extensions = [".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".java", ".cs", ".go"];
@@ -419,6 +459,7 @@
     }
 
     scanButton.addEventListener("click", async () => {
+      if (staticDemo) return;
       scanButton.disabled = true;
       scanButton.textContent = "Reviewing…";
       document.getElementById("notice").replaceChildren();
