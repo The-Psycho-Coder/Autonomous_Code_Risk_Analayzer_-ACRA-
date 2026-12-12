@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+acra_report.json
+acra-report.json
+*.log
+docs
+examples
+tests

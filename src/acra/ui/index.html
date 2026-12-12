@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10130f">
+  <title>ACRA — Code, with a second set of eyes</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10130f;
+      --panel: #181c17;
+      --panel-soft: #1d221c;
+      --line: #2b332a;
+      --text: #f0f3eb;
+      --muted: #9ba596;
+      --green: #c4f26b;
+      --green-dark: #91c83d;
+      --red: #ff847b;
+      --amber: #f6c66a;
+      --blue: #9ac9ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 82% -14%, #29371d 0, transparent 38rem),
+        radial-gradient(ellipse at 0% 40%, #18241b 0, transparent 36rem),
+        var(--bg);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, textarea { font: inherit; }
+    button:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+    .shell { max-width: 1160px; margin: auto; padding: 28px 28px 70px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 750; letter-spacing: .01em; }
+    .brand-mark {
+      display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px;
+      color: #17200f; background: var(--green); font-size: 18px; font-weight: 900;
+      box-shadow: 0 0 30px #c4f22624;
+    }
+    .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+    .local-pill { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; color: #c9d5bd; font-size: 12px; }
+    .local-pill span { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 40px; padding: 78px 0 50px; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { max-width: 650px; margin: 13px 0 16px; font-size: clamp(42px, 6vw, 68px); line-height: 1.02; letter-spacing: -.055em; }
+    h1 em { color: var(--green); font-style: normal; }
+    .hero-copy { max-width: 540px; margin: 0; color: #aab3a4; font-size: 16px; }
+    .hero-card { border: 1px solid #394333; border-radius: 20px; padding: 22px; background: linear-gradient(140deg, #21291d, #171b16 76%); box-shadow: 0 24px 70px #0004; transform: rotate(1deg); }
+    .hero-card-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 15px; border-bottom: 1px solid #30382d; color: #b7c1b0; font-size: 12px; }
+    .dots { display: flex; gap: 5px; }
+    .dots i { width: 7px; height: 7px; border-radius: 50%; background: #535b4e; }
+    .code { overflow: hidden; color: #d3ddce; font: 12px/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .code .dim { color: #778071; }
+    .code .pink { color: #eca0af; }
+    .code .yellow { color: #e8cf85; }
+    .code .green { color: var(--green); }
+    .scan-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 22px; align-items: start; }
+    .panel { border: 1px solid var(--line); border-radius: 18px; background: #171b16ed; box-shadow: 0 16px 55px #0002; }
+    .scan-panel { padding: 24px; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 19px; }
+    h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    .subtle { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .tabs { display: flex; gap: 5px; padding: 4px; border-radius: 10px; background: #10130f; }
+    .tab { border: 0; border-radius: 7px; padding: 7px 11px; color: #929b8c; background: transparent; cursor: pointer; font-size: 12px; }
+    .tab.active { color: var(--text); background: #2a3126; }
+    .drop-zone { display: grid; min-height: 208px; place-items: center; border: 1px dashed #46513e; border-radius: 13px; background: linear-gradient(145deg, #1d241a, #171b16); text-align: center; transition: border-color .2s, background .2s; }
+    .drop-zone.dragover { border-color: var(--green); background: #222b1b; }
+    .upload-icon { display: grid; width: 42px; height: 42px; margin: 0 auto 10px; place-items: center; border: 1px solid #46513e; border-radius: 12px; color: var(--green); font-size: 19px; }
+    .drop-zone strong { display: block; font-size: 14px; }
+    .drop-zone p { margin: 5px 0 12px; color: var(--muted); font-size: 12px; }
+    .file-actions { display: flex; justify-content: center; gap: 8px; }
+    .file-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; margin-top: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: #d3ddce; background: #1b2118; font-size: 11px; }
+    .file-chip button { border: 0; color: #a8b19e; background: transparent; cursor: pointer; }
+    .secondary, .primary { border: 1px solid #424c3c; border-radius: 8px; padding: 8px 11px; color: #dce5d5; background: #22281f; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .secondary:hover { border-color: #68785b; }
+    .primary { border-color: var(--green); padding: 11px 16px; color: #17200f; background: var(--green); font-weight: 800; transition: background .2s, transform .2s; }
+    .primary:hover { background: #d5ff81; transform: translateY(-1px); }
+    .primary:disabled { cursor: wait; opacity: .6; transform: none; }
+    .editor { width: 100%; min-height: 250px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 15px; color: #dce5d5; background: #10130f; font: 12px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .editor[hidden], .drop-zone[hidden] { display: none; }
+    .paste-toolbar { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; color: var(--muted); font-size: 12px; }
+    .paste-toolbar[hidden] { display: none; }
+    .paste-toolbar select { border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; color: var(--text); background: var(--panel-soft); }
+    .scan-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .scan-options { display: grid; gap: 7px; }
+    .ai-toggle { display: flex; align-items: flex-start; gap: 9px; color: #dce5d5; cursor: pointer; font-size: 12px; }
+    .ai-toggle input { margin: 3px 0 0; accent-color: var(--green); }
+    .ai-toggle input:disabled { cursor: not-allowed; }
+    .ai-toggle strong, .ai-toggle small { display: block; }
+    .ai-toggle small { margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 400; }
+    .privacy { color: var(--muted); font-size: 11px; }
+    .side { display: grid; gap: 14px; }
+    .side-card { padding: 19px; }
+    .side-title { display: flex; align-items: center; gap: 9px; margin: 0 0 11px; font-size: 13px; font-weight: 750; }
+    .side-title b { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 8px; color: var(--green); background: #29341e; font-size: 13px; }
+    .side-card p, .side-card li { color: #aab3a4; font-size: 12px; }
+    .side-card p { margin: 0; }
+    .side-card ul { margin: 0; padding-left: 17px; }
+    .side-card li + li { margin-top: 5px; }
+    .results { margin-top: 25px; }
+    .results-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
+    .result-actions { display: flex; gap: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 13px; }
+    .stat { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--panel); }
+    .stat span { display: block; color: var(--muted); font-size: 11px; }
+    .stat strong { display: block; margin-top: 5px; font-size: 24px; letter-spacing: -.04em; }
+    .finding-list { display: grid; gap: 10px; }
+    .finding { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+    .finding summary { display: grid; grid-template-columns: 8px minmax(0,1fr) auto; align-items: center; gap: 13px; padding: 15px 17px; cursor: pointer; list-style: none; }
+    .finding summary::-webkit-details-marker { display: none; }
+    .severity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px currentColor; }
+    .severity-dot.high, .severity-dot.critical { color: var(--red); background: var(--red); }
+    .severity-dot.medium { color: var(--amber); background: var(--amber); }
+    .severity-dot.low { color: var(--blue); background: var(--blue); }
+    .finding-title { font-size: 13px; font-weight: 700; }
+    .finding-meta { display: block; margin-top: 3px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .badge { border: 1px solid #394333; border-radius: 6px; padding: 4px 7px; color: #dce5d5; font-size: 10px; font-weight: 750; letter-spacing: .04em; }
+    .finding-body { padding: 0 18px 17px 38px; color: #b6c0b0; font-size: 12px; }
+    .finding-body p { margin: 7px 0; }
+    .finding-body strong { color: #e2e9dc; }
+    .code-line { display: block; overflow-wrap: anywhere; border-radius: 7px; padding: 8px 10px; color: #e8cf85; background: #10130f; font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .notice { margin: 0 0 12px; border: 1px solid #5b4930; border-radius: 10px; padding: 12px 14px; color: #e6ca91; background: #292217; font-size: 12px; }
+    .empty { border: 1px dashed #343c31; border-radius: 12px; padding: 24px; color: var(--muted); text-align: center; font-size: 13px; }
+    .error { color: var(--red); }
+    footer { display: grid; justify-items: center; gap: 7px; margin-top: 46px; border-top: 1px solid #252b23; padding-top: 21px; text-align: center; }
+    .footer-note, .copyright { margin: 0; color: #818a7b; font-size: 11px; }
+    .creator-credit { margin: 0; color: var(--text); font-size: 19px; font-weight: 650; letter-spacing: .01em; }
+    .creator-credit strong { color: var(--green); }
+    .creator-heart { color: #ff5263; font-size: 1.3em; }
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; gap: 25px; padding: 54px 0 36px; }
+      .hero-card { max-width: 530px; transform: none; }
+      .scan-layout { grid-template-columns: 1fr; }
+      .side { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 19px 15px 45px; }
+      .local-pill { font-size: 0; }
+      .local-pill span { margin-right: 0; }
+      .hero { padding-top: 45px; }
+      .panel-heading { flex-direction: column; }
+      .scan-panel { padding: 17px; }
+      .side { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .results-head { align-items: flex-start; flex-direction: column; }
+      .finding summary { grid-template-columns: 8px minmax(0, 1fr); }
+      .badge { grid-column: 2; justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark">A</div><div>ACRA<small>Autonomous Code Risk Analyzer</small></div></div>
+      <div class="local-pill"><span></span> Runs on this machine</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">AI-assisted · Multi-language · Local-first</div>
+          <h1>Code, with a<br><em>second set of eyes.</em></h1>
+          <p class="hero-copy">A thoughtful security review for Python, JavaScript, TypeScript, Java, C#, and Go. Clear static rules work offline; an OpenAI second opinion is available only when you choose it.</p>
+        </div>
+        <div class="hero-card" aria-label="Example code and analyzer finding">
+        <div class="hero-card-top"><span>review / query.ts</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="code">
+            <div><span class="dim">01</span> <span class="pink">query</span> = <span class="yellow">f"SELECT * FROM users</span></div>
+            <div><span class="dim">02</span> <span class="yellow">WHERE id = {user_id}"</span></div>
+            <div><span class="dim">03</span> db.query(query)</div>
+            <br>
+            <div><span class="green">↳ ACRA · SQL injection risk</span></div>
+            <div><span class="dim">  Use a parameterized query instead.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scan-layout" aria-label="Code scanner">
+        <div class="panel scan-panel">
+          <div class="panel-heading">
+            <div><h2>Start a code review</h2><p class="subtle">Choose supported source files or paste a snippet.</p></div>
+            <div class="tabs" role="tablist" aria-label="Code input method">
+              <button class="tab active" id="filesTab" role="tab" aria-selected="true">Files</button>
+              <button class="tab" id="pasteTab" role="tab" aria-selected="false">Paste code</button>
+            </div>
+          </div>
+          <div class="drop-zone" id="dropZone">
+            <div>
+              <div class="upload-icon">↑</div>
+              <strong>Drop source files here</strong>
+              <p>Or choose files or a whole folder · Python, JS/TS, Java, C#, Go</p>
+              <div class="file-actions">
+                <button class="secondary" id="chooseFiles">Choose files</button>
+                <button class="secondary" id="chooseFolder">Choose folder</button>
+              </div>
+              <div id="fileList" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="paste-toolbar" id="pasteOptions" hidden>
+            <label for="languageSelector">Language</label>
+            <select id="languageSelector">
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript" selected>TypeScript</option>
+              <option value="java">Java / Spring</option>
+              <option value="csharp">C# / ASP.NET</option>
+              <option value="go">Go</option>
+            </select>
+          </div>
+          <textarea class="editor" id="codeInput" aria-label="Source code" spellcheck="false" hidden>function getUser(db, userId) {
+  const query = `SELECT * FROM users WHERE id = ${userId}`;
+  return db.query(query);
+}</textarea>
+          <div class="scan-footer">
+            <div class="scan-options">
+              <label class="ai-toggle"><input id="aiToggle" type="checkbox" disabled><span><strong>Optional OpenAI second opinion</strong><small id="aiStatus">Checking AI setup…</small></span></label>
+              <span class="privacy">Rules-only scans stay local. AI mode sends selected code chunks to OpenAI.</span>
+            </div>
+            <button class="primary" id="scanButton">Scan code <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="panel side-card">
+            <h3 class="side-title"><b>⌕</b> What ACRA checks</h3>
+            <ul>
+              <li>Dynamic SQL and risky shell calls</li>
+              <li>Possible object-level authorization gaps</li>
+              <li>Embedded credentials and unsafe deserialization</li>
+              <li>Selected XSS and weak-hash patterns</li>
+            </ul>
+          </div>
+          <div class="panel side-card">
+            <h3 class="side-title"><b>◎</b> A useful first look</h3>
+            <p>Language-aware syntax trees and transparent rules run first. Optional AI adds a cautious second opinion—not a guarantee. A clean scan never proves code is secure.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="results" id="results" aria-live="polite" hidden>
+        <div class="results-head">
+          <div><h2>Review results</h2><p class="subtle" id="resultCaption"></p></div>
+          <div class="result-actions"><button class="secondary" id="downloadReport">Download JSON</button></div>
+        </div>
+        <div id="notice"></div>
+        <div class="stats" id="stats"></div>
+        <div class="finding-list" id="findingList"></div>
+      </section>
+    </main>
+    <footer>
+      <p class="footer-note">ACRA · An approachable first pass, not a security guarantee.</p>
+      <p class="creator-credit">Made with <span class="creator-heart" aria-label="love">♥</span> by <strong>Kush Raval</strong></p>
+      <p class="copyright">© 2026 Kush Raval</p>
+    </footer>
+  </div>
+  <input id="filePicker" type="file" accept=".py,.js,.jsx,.mjs,.cjs,.ts,.tsx,.java,.cs,.go" multiple hidden>
+  <input id="folderPicker" type="file" accept=".py,.js,.jsx,.mjs,.cjs,.ts,.tsx,.java,.cs,.go" webkitdirectory multiple hidden>
+  <script>
+    const filePicker = document.getElementById("filePicker");
+    const folderPicker = document.getElementById("folderPicker");
+    const dropZone = document.getElementById("dropZone");
+    const codeInput = document.getElementById("codeInput");
+    const pasteOptions = document.getElementById("pasteOptions");
+    const languageSelector = document.getElementById("languageSelector");
+    const scanButton = document.getElementById("scanButton");
+    const aiToggle = document.getElementById("aiToggle");
+    const aiStatus = document.getElementById("aiStatus");
+    const filesTab = document.getElementById("filesTab");
+    const pasteTab = document.getElementById("pasteTab");
+    let selectedFiles = [];
+    let latestReport = null;
+
+    function setMode(paste) {
+      dropZone.hidden = paste;
+      codeInput.hidden = !paste;
+      pasteOptions.hidden = !paste;
+      filesTab.classList.toggle("active", !paste);
+      pasteTab.classList.toggle("active", paste);
+      filesTab.setAttribute("aria-selected", String(!paste));
+      pasteTab.setAttribute("aria-selected", String(paste));
+    }
+    filesTab.addEventListener("click", () => setMode(false));
+    pasteTab.addEventListener("click", () => setMode(true));
+    document.getElementById("chooseFiles").addEventListener("click", () => filePicker.click());
+    document.getElementById("chooseFolder").addEventListener("click", () => folderPicker.click());
+
+    fetch("/api/status")
+      .then(response => response.json())
+      .then(status => {
+        aiToggle.disabled = !status.ai.available;
+        aiStatus.textContent = status.ai.message;
+      })
+      .catch(() => {
+        aiToggle.disabled = true;
+        aiStatus.textContent = "Could not read the local AI configuration.";
+      });
+
+    function showFiles(files) {
+      const extensions = [".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".java", ".cs", ".go"];
+      selectedFiles = Array.from(files).filter(file =>
+        extensions.some(extension => file.name.toLowerCase().endsWith(extension))
+      );
+      const list = document.getElementById("fileList");
+      list.replaceChildren();
+      if (selectedFiles.length) {
+        const chip = document.createElement("span");
+        chip.className = "file-chip";
+        chip.textContent = `${selectedFiles.length} source file${selectedFiles.length === 1 ? "" : "s"} selected`;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Clear selected files");
+        remove.addEventListener("click", () => {
+          selectedFiles = [];
+          filePicker.value = "";
+          folderPicker.value = "";
+          list.replaceChildren();
+        });
+        chip.append(remove);
+        list.append(chip);
+      } else {
+        list.textContent = "No supported source files found in that selection.";
+      }
+    }
+    filePicker.addEventListener("change", event => showFiles(event.target.files));
+    folderPicker.addEventListener("change", event => showFiles(event.target.files));
+    for (const eventName of ["dragenter", "dragover"]) {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.add("dragover");
+      });
+    }
+    for (const eventName of ["dragleave", "drop"]) {
+      dropZone.addEventListener(eventName, event => {
+        event.preventDefault();
+        dropZone.classList.remove("dragover");
+      });
+    }
+    dropZone.addEventListener("drop", event => showFiles(event.dataTransfer.files));
+
+    function make(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+    function renderReport(report) {
+      latestReport = report;
+      const results = document.getElementById("results");
+      results.hidden = false;
+      document.getElementById("resultCaption").textContent =
+        `${report.summary.files_scanned} file${report.summary.files_scanned === 1 ? "" : "s"} reviewed`;
+      const notice = document.getElementById("notice");
+      notice.replaceChildren();
+      if (report.errors.length) {
+        const box = make("div", "notice", `${report.errors.length} file${report.errors.length === 1 ? "" : "s"} could not be parsed. See details below.`);
+        notice.append(box);
+      }
+      if (report.ai && report.ai.status === "error") {
+        notice.append(make("div", "notice error", `Static results are ready, but the AI review failed: ${report.ai.message}`));
+      } else if (report.ai && report.ai.status === "complete") {
+        const detail = `OpenAI reviewed ${report.ai.chunks_reviewed} code chunk(s) with FAISS-retrieved context.`;
+        const skipped = report.ai.chunks_skipped ? ` ${report.ai.chunks_skipped} additional chunk(s) were skipped by the per-scan limit.` : "";
+        notice.append(make("div", "notice", detail + skipped));
+      }
+      const stats = document.getElementById("stats");
+      stats.replaceChildren();
+      [
+        ["Findings", report.summary.findings],
+        ["High / critical", report.summary.severity_breakdown.HIGH + report.summary.severity_breakdown.CRITICAL],
+        ["Files scanned", report.summary.files_scanned],
+        ["Read / parse errors", report.summary.errors],
+      ].forEach(([label, count]) => {
+        const card = make("div", "stat");
+        card.append(make("span", "", label), make("strong", "", String(count)));
+        stats.append(card);
+      });
+
+      const list = document.getElementById("findingList");
+      list.replaceChildren();
+      for (const finding of report.findings) {
+        const details = make("details", "finding");
+        const summary = make("summary");
+        summary.append(make("i", `severity-dot ${finding.severity.toLowerCase()}`));
+        const title = make("span", "finding-title");
+        title.append(document.createTextNode(finding.title));
+        title.append(make("small", "finding-meta", `${finding.file_path}:${finding.line} · ${finding.rule_id}`));
+        summary.append(title, make("span", "badge", finding.severity));
+        details.append(summary);
+        const body = make("div", "finding-body");
+        body.append(make("p", "", finding.message));
+        body.append(make("strong", "", "Observed code"));
+        body.append(make("code", "code-line", finding.code));
+        body.append(make("p", "", `Suggested next step: ${finding.fix}`));
+        body.append(make("p", "", `Confidence: ${finding.confidence}`));
+        details.append(body);
+        list.append(details);
+      }
+      for (const error of report.errors) {
+        const details = make("details", "finding");
+        const summary = make("summary");
+        summary.append(make("i", "severity-dot medium"));
+        summary.append(make("span", "finding-title", `${error.file_path} — scan error`));
+        summary.append(make("span", "badge", "ERROR"));
+        details.append(summary);
+        details.append(make("div", "finding-body error", error.message));
+        list.append(details);
+      }
+      if (!report.findings.length && !report.errors.length) {
+        list.append(make("div", "empty", "Looking good — no issues matched ACRA's current checks. Keep in mind that a clean scan is not proof of secure code."));
+      }
+      results.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    scanButton.addEventListener("click", async () => {
+      scanButton.disabled = true;
+      scanButton.textContent = "Reviewing…";
+      document.getElementById("notice").replaceChildren();
+      try {
+        let files;
+        if (!codeInput.hidden) {
+          if (!codeInput.value.trim()) throw new Error("Paste some source code before scanning.");
+          const extensions = {
+            python: ".py",
+            javascript: ".js",
+            typescript: ".ts",
+            java: ".java",
+            csharp: ".cs",
+            go: ".go",
+          };
+          files = [{
+            name: `pasted-code${extensions[languageSelector.value]}`,
+            content: codeInput.value,
+          }];
+        } else {
+          if (!selectedFiles.length) throw new Error("Choose one or more supported source files first.");
+          files = await Promise.all(selectedFiles.map(async file => ({
+            name: file.webkitRelativePath || file.name,
+            content: await file.text(),
+          })));
+        }
+        const response = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ files, use_ai: aiToggle.checked }),
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
+        renderReport(payload);
+      } catch (error) {
+        const notice = make("div", "notice error", error.message || "The scan could not be completed.");
+        document.getElementById("notice").replaceChildren(notice);
+        document.getElementById("results").hidden = false;
+      } finally {
+        scanButton.disabled = false;
+        scanButton.innerHTML = 'Scan code <span aria-hidden="true">→</span>';
+      }
+    });
+    document.getElementById("downloadReport").addEventListener("click", () => {
+      if (!latestReport) return;
+      const blob = new Blob([JSON.stringify(latestReport, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "acra-report.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

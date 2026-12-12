@@ -1,5 +1,8 @@
 # Python
 __pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.py[cod]
 *$py.class
 *.so
@@ -44,8 +47,4 @@ acra_report.json
 # OS
 .DS_Store
 Thumbs.db
-
-# Test files
-test_vuln.py
-test_*.py
 
